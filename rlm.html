@@ -1,9 +1,37 @@
-<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>RLM & Imlek 2027 · DKJ-5</title>
+<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=referrer content=no-referrer><title>FGBMFI Scanner · RLM 2027</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f4ee;color:#102843;font:16px/1.55 system-ui}header{background:radial-gradient(circle at 95% 30%,#a22929 0 9%,#a22929aa 9.2% 12%,transparent 12.2%),linear-gradient(115deg,#081c36 45%,#501a30);color:white;padding:35px max(6vw,20px) 48px}strong{color:#f2cd81;letter-spacing:3px;font-size:13px}h1{font:clamp(31px,5vw,58px)/1.08 Georgia;margin:25px 0 15px}em{color:#ffdc99}main{max-width:1120px;margin:-24px auto 48px;padding:0 16px}section,article{background:white;padding:clamp(15px,3vw,32px);border-radius:16px;box-shadow:0 5px 22px #1028430a;margin-bottom:16px}article{max-width:520px;margin:auto}h2,h3{margin:0 0 12px}button,a,input,select{font:inherit;border:1px solid #d6dce4;padding:11px;border-radius:8px;max-width:100%}button,a{cursor:pointer;background:#102843;color:white;text-decoration:none;border:0;display:inline-block;margin:3px}button:hover,button.active,a.active{background:#9b232c}button:disabled{opacity:.5}input,select{display:block;width:100%;background:white;color:inherit}label{display:block;font-weight:500;margin:9px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px}.card{padding:16px;border:1px solid #e6dfd1;border-radius:12px;background:#fffaf0}.card b{display:block;font-size:23px}nav,.scroll{overflow:auto;white-space:nowrap}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;border-bottom:1px solid #eee;padding:9px}th{cursor:pointer;background:#eef2f6}small,p{color:#546579}video{width:100%;max-height:42vh}#msg{position:sticky;top:5px;color:white;background:#992633;white-space:pre-line;border-radius:10px;z-index:2}#msg:not(:empty){padding:12px}#result{font-size:24px;text-align:center}.vip{background:#a21121;color:#ffdc80;padding:25px;font-weight:bold}dialog{border:none;border-radius:15px;max-width:95%}img{max-width:100%}[hidden]{display:none!important}
+*{box-sizing:border-box}body{color:white;background:#0c2342;font:16px/1.5 system-ui;text-align:center;margin:0}main{max-width:540px;margin:auto;padding:20px}a{color:#f0d08a}h1{margin:10px 0;font-size:25px}button,input,select{padding:14px;border:none;border-radius:10px;font:inherit;background:white;color:#0c2342;margin:6px 0;max-width:100%}button{font-weight:700;background:#f1c976;cursor:pointer}input,select{width:100%}video{width:100%;max-height:38vh;border-radius:14px}#result{font-size:22px;border-radius:15px;white-space:pre-line;font-weight:bold;margin:10px 0;padding:14px}.vip{background:#ad1024;color:#ffdc7b;font-size:32px!important}.ok{background:#11614f}.deny{background:#8c2636}small{display:block;color:#f1c976}
 </style>
-<header><img src="/fgbmfi-logo.jpg" alt="FGBMFI" width="84" style="display:block;background:white;border-radius:12px;padding:4px"><strong>FGBMFI　 /　 DKJ-5</strong><h1>Regional Leaders Meeting<br><em>&amp; Perayaan Imlek Bersama</em></h1>Sabtu, 27 Februari 2027</header>
-<main><div id=msg role=alert></div><article id=login><h2>Scanner panitia · RLM 2027</h2><p><a href="/">Kembali ke pilihan acara</a> Akses uji hanya tersedia untuk panitia dengan data simulasi.</p><form id=auth><label>Kode UAT panitia<input type=password required name=pass autocomplete=current-password></label><button>Masuk</button></form></article>
-<div id=app hidden><nav><a href="/">Pilih acara</a><button id=logout>Keluar</button></nav><p>UJI INTERNAL · Gunakan data dummy saja. Pembayaran dan WhatsApp nonaktif.</p><section id=body></section></div>
-<dialog id=modal><div id=detail></div><button onclick="this.parentNode.close()">Tutup</button></dialog></main>
-<script src="/scan.min.js"></script><script src="/rlm-client.js"></script></html>
+<main><a href="./">‹ Pilih acara</a><h1>FGBMFI Scanner</h1><small>DKJ-5 · 27 FEBRUARI 2027 · UJI INTERNAL</small>
+<form id=auth><p>Gunakan kode petugas dari dashboard panitia.</p><input id=code required type=password placeholder="Kode petugas" autocomplete=off><button>Masuk scanner</button></form>
+<div id=work hidden><select id=mode aria-label=Sesi><option value=RLM>1 · Regional Leaders Meeting</option><option value=IMLEK>2 · Perayaan Imlek</option></select>
+<button id=start>Aktifkan kamera</button> <button id=stop>Berhenti</button></div>
+<div id=result role=status></div><video id=video playsinline muted hidden></video>
+<form id=manual hidden><input id=qr autocomplete=off placeholder="Token dari pemindai eksternal" required><button>Periksa QR</button> <button id=out type=button>Keluar</button></form></main>
+<script src="https://fgbmfi-dkj5-rlm-2027.vercel.app/scan.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),mode=$('mode'),result=$('result')
+let key='',sound,cam,last='',busy=false,at=0
+async function api(action,token){
+ const r=await fetch('https://fgbmfi-dkj5-rlm-2027.vercel.app/api/rlm',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify({action,token,sesi:mode.value})})
+ const v=await r.json();if(v.error)throw Error(v.error);return v
+}
+function display(s,c=''){result.className=c;result.textContent=s}
+function audio(){try{sound??=new AudioContext();sound.resume()}catch{}}
+$('auth').onsubmit=async e=>{e.preventDefault();key=$('code').value.trim();try{await api('checkScanner');$('code').value='';$('auth').hidden=true;$('manual').hidden=$('work').hidden=false;display('Siap memindai')}catch(err){display(err.message,'deny')}}
+async function scan(t){
+ if(busy||t===last&&Date.now()-at<4500)return
+ busy=true;mode.disabled=true;last=t;display('Memeriksa…')
+ try{
+  if(!/^R27-[a-f0-9]{64}$/.test(t))throw Error('QR tidak berlaku untuk RLM 2027')
+  const x=await api('scan',t)
+  display([x.vip?'VIP':'',x.hasil,x.nama,x.meja?'Meja '+x.meja+' · Kursi '+x.kursi:''].filter(Boolean).join('\n'),x.vip?'vip':x.hasil==='Berhasil'?'ok':'deny')
+  if(x.vip&&sound)for(let i=0;i<3;i++){const o=sound.createOscillator();o.frequency.value=580+180*i;o.connect(sound.destination);o.start(sound.currentTime+i*.18);o.stop(sound.currentTime+i*.18+.15)}
+ }catch(err){display(err.message,'deny')}finally{at=Date.now();mode.disabled=false;busy=false}
+}
+mode.onchange=()=>{last='';display('Siap memindai')}
+$('start').onclick=async()=>{audio();cam?.stop();$('video').hidden=false;try{cam=await new ZXingBrowser.BrowserQRCodeReader().decodeFromConstraints({video:{facingMode:{ideal:'environment'}}},$('video'),r=>{if(r)scan(r.getText())})}catch(err){display('Kamera tidak tersedia. Periksa izin kamera.','deny')}}
+$('stop').onclick=()=>{cam?.stop();$('video').hidden=true}
+$('manual').onsubmit=e=>{e.preventDefault();audio();scan($('qr').value.trim());e.target.reset()}
+$('out').onclick=()=>location.reload()
+</script></html>
