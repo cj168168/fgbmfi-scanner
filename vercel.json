@@ -1,0 +1,20 @@
+{
+  "rewrites": [
+    {
+      "source": "/scanner",
+      "destination": "/rlm.html"
+    },
+    {
+      "source": "/api/rlm",
+      "destination": "https://fgbmfi-dkj5-rlm-2027.vercel.app/api/rlm"
+    },
+    {
+      "source": "/scan.min.js",
+      "destination": "https://fgbmfi-dkj5-rlm-2027.vercel.app/scan.min.js"
+    },
+    {
+      "source": "/rlm-client.js",
+      "destination": "https://fgbmfi-dkj5-rlm-2027.vercel.app/app.js"
+    }
+  ]
+}
